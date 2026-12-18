@@ -3,9 +3,6 @@ k8s deployment of Ubiquiti 's UniFi Network Server
 
 **Note: Make sure your CPU supports AVX2 instructions or this wont work (if running k8s work in proxmox set VM's CPU to `host` so compatible instruction sets get passed into the worker VM. (Ask me how I know)**
 
-Im going to preface this readme with a short note. I get this isn't how you should deploy something to a k8s cluster but I was lazy and didn't really feel like building a pipeline to generate an image and then scheduling that pipeline to patch and generate new images once a month. Instead I just restart my pod to patch unifi server. Yes this is jank but it works and was created more for fun than anything. with that said.
-
-
 ## How I set this up and how it all works
 
 I only deploy 1 instance at a time since unifi manages the MongoDB data and puts a lock on the database, but unifi does not really need to be HA since configs are stored on the devices it manages. So it can be down for 2-3 minutes while a new pod is spun up. I use an nfs persistent volume to allow this pod to go on any of my worker nodes.
