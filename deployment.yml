@@ -32,18 +32,15 @@ spec:
       - name: unifi-network-server
         image: docker.io/chriszit/unifi-network-server:10.6.109
         imagePullPolicy: IfNotPresent
+        securityContext:
+          runAsUser: 1026
+          runAsGroup: 10
         env:
         - name: DEBIAN_FRONTEND
           value: "noninteractive"
-        # - name: UNIFI_VER
-        #   value: "10.5.67"
-        # - name: MONGODB_VER
-        #   value: "8.0"
         - name: TZ
           value: "America/Denver"
         volumeMounts:
-        - name: unifi-init-script
-          mountPath: /app/scripts
         - name: unifi-network-server-volume
           mountPath: /var/lib/unifi
         ports:
@@ -92,9 +89,6 @@ spec:
         # - containerPort: 27117
         #   name: 27117-tcp
         #   protocol: TCP
-        command: ["/bin/sh", "-c"]
-        args: ["/app/scripts/init.sh"]
-        # args: ["/app/scripts/init.sh $(UNIFI_VER) $(MONGODB_VER)"]
         startupProbe:
           httpGet:
             path: /status
@@ -124,10 +118,6 @@ spec:
           successThreshold: 1
           failureThreshold: 3
       volumes:
-        - name: unifi-init-script
-          configMap:
-            name: unifi-network-server-configmap
-            defaultMode: 0755
         - name: unifi-network-server-volume
           persistentVolumeClaim:
             claimName: unifi-network-server-pvc
