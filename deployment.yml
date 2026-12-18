@@ -18,23 +18,18 @@ spec:
       labels:
         app: unifi-network-server
     spec:
-      affinity:
-        podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchExpressions:
-                  - key: app
-                    operator: In
-                    values:
-                      - unifi-network-server
-              topologyKey: "kubernetes.io/hostname"
+      securityContext:
+        fsGroup: 100
+        fsGroupChangePolicy: OnRootMismatch
       containers:
       - name: unifi-network-server
         image: docker.io/chriszit/unifi-network-server:10.6.109
         imagePullPolicy: IfNotPresent
         securityContext:
           runAsUser: 1026
-          runAsGroup: 10
+          runAsGroup: 100
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
         env:
         - name: DEBIAN_FRONTEND
           value: "noninteractive"
@@ -94,15 +89,14 @@ spec:
             path: /status
             port: 8443
             scheme: HTTPS
-          initialDelaySeconds: 45
+          initialDelaySeconds: 30
           periodSeconds: 10
-          failureThreshold: 40
+          failureThreshold: 30
         readinessProbe:
           httpGet:
             path: /status
             port: 8443
             scheme: HTTPS
-          initialDelaySeconds: 2
           periodSeconds: 10
           timeoutSeconds: 3
           successThreshold: 1
@@ -112,7 +106,6 @@ spec:
             path: /status
             port: 8443
             scheme: HTTPS
-          initialDelaySeconds: 5
           periodSeconds: 15
           timeoutSeconds: 5
           successThreshold: 1
